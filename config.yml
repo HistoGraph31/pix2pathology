@@ -1,0 +1,26 @@
+lr: 0.003
+weight_decay: 0.001
+epochs: 100
+task: stage
+feature_type: ["handcrafted", "nuclei", "radiomics"]
+label_csv: utils/brca_cv_and_test_splits.csv
+input_path: /path/to/features
+save_as: "test"
+data_noise: 0.0
+group_similarity: 0.95
+group_features: ["cnn"]
+merge_strategy: mean
+corr_threshold: 1.0
+
+model:
+  type: gat
+  instance_norm: False
+  gcn_dims: [128]
+  fc_dims: [32, 16]
+  drop0: 0.4
+  drop1: 0.2
+  gcn_drop: 0.2
+  n_heads: 2
+  gcn_activation: relu
+  fc_activation: relu
+  pool_aggregation: mean
