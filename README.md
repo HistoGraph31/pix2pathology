@@ -1,33 +1,75 @@
-# From Pixels to Histopathology: A Graph-Based Framework for Interpretable Whole Slide Image Analysis
+# A Graph-Based Framework for Interpretable Whole Slide Image Analysis
 
 ![Overview of our method for transforming Whole Slide Images (WSIs) into graph representations aligning with natural tissue borders.](images/method.png)
 
-The histopathological classification of whole-slide images (WSIs) is a fundamental task in digital pathology; yet it requires extensive time and expertise from specialists. While deep learning methods show promising results, they typically process WSIs by dividing them into artificial patches, which inherently prevents a network from learning from the entire image context, disregards natural tissue structures and compromises interpretability. Our method overcomes this limitation through a novel graph-based framework that constructs WSI graph representations. The WSI-graph efficiently captures essential histopathological information in a compact form. We build tissue representations (nodes) that follow biological boundaries rather than arbitrary patches all while providing interpretable features for explainability.
-Through adaptive graph coarsening guided by learned embeddings, we progressively merge regions while maintaining discriminative local features and enabling efficient global information exchange. In our method's final step, we solve the diagnostic task through a graph attention network. We empirically demonstrate strong performance on multiple challenging tasks such as cancer stage classification and survival prediction, while also identifying predictive factors using Integrated Gradients.
+The histopathological analysis of whole-slide images (WSIs) is fundamental to cancer diagnosis but is a time-consuming, expert-driven process.
+While deep learning methods show promising results, dominant patch-based methods artificially fragment tissue, ignore biological boundaries, and produce black-box predictions.
+We overcome these limitations with a novel framework that transforms gigapixel WSIs into biologically-informed graph representations.
+Our approach builds graph nodes from tissue regions that respect natural structures, not arbitrary grids.
+
+We introduce an adaptive graph coarsening technique, guided by learned embeddings, to efficiently merge homogeneous regions while preserving diagnostically critical details in heterogeneous areas.
+Each node is enriched with a compact, interpretable feature set capturing clinically-motivated priors.
+A graph attention network then performs diagnosis on this compact representation.
+We demonstrate strong performance on challenging cancer staging and survival prediction tasks.
+
+Crucially, our resource-efficient model (**>13x fewer parameters** and **>300x less data**) achieves results competitive with a massive foundation model, while offering full interpretability through feature attribution.
+
 
 # Performance Results
 
-**Performance comparison of different baselines and our method across two tasks on TCGA-BRCA (1133 WSIs).**  
-Best performance is **bold**, second best _underlined_, and statistical significance (\( p \)-value \( <0.05 \)) compared to our method is indicated with an * . UNI2 is trained on an extra 350,000 WSIs compared to all other methods.
+## Performance on TCGA-BRCA (n=1133)
 
-| Method            | AUC ↑      | F1ₘ ↑      | Balanced Acc ↑ | C-Index ↑  |
-|------------------|------------|------------|----------------|------------|
-| DeepSets        | 52.3* (3.05) | 15.8* (5.50) | 25.4 (0.10)    | 48.9* (2.47) |
-| ABMIL          | 61.8* (5.64) | 20.2* (2.13) | 26.0 (1.11)    | 61.7 (1.81)  |
-| GraphTransformer | 63.3 (2.33) | 18.6* (0.89) | 24.9 (0.14)    | 52.7* (5.61) |
-| UNI2-h         | **69.8** (3.05) | **30.1** (4.45) | **31.0*** (2.78) | _62.1_ (6.90) |
-| Ours           | _67.2_ (3.08) | _28.0_ (8.24) | _27.0_ (2.54) | **62.9** (3.67) |
+Best performance among comparable baselines is shown in **bold**.  
+The foundation model UNI2-h is listed separately for context, as it was pretrained on over 350,000 external WSIs.  
+An asterisk (*) indicates a statistically significant difference (p < 0.05) when compared to our method.
 
-# From Model Predictions to Clinical Insights
+AUC, F1ₘ, and Balanced Accuracy are for cancer staging task, C-Index for survival prediction.
+
+| Method            | AUC ↑         | F1ₘ ↑         | Balanced Acc ↑ | C-Index ↑     |
+|-------------------|---------------|---------------|----------------|---------------|
+| **Comparable Baselines** |||||
+| DeepSets          | 52.3* (3.05)  | 15.8* (5.50)  | 25.4 (0.10)    | 48.9* (2.47)  |
+| ABMIL             | 61.8* (5.64)  | _20.2* (2.13)_| _26.0 (1.11)_  | _61.7 (1.81)_ |
+| GraphTransformer  | _63.3 (2.33)_ | 18.6* (0.89)  | 24.9 (0.14)    | 52.7* (5.61)  |
+| **Ours**          | **67.2 (3.08)** | **28.0 (8.24)** | **27.0 (2.54)** | **62.9 (3.67)** |
+| **Foundation model** |||||
+| UNI2-h            | 69.8 (3.05)   | 30.1 (4.45)   | 31.0* (2.78)   | 62.1 (6.90)   |
+
+## Performance on TCGA-UCEC (n=566)
+
+Best performance among comparable baselines is shown in **bold**.  
+The foundation model UNI2-h is listed separately for context, as it was pretrained on over 350,000 external WSIs.  
+An asterisk (*) indicates a statistically significant difference (p < 0.05) when compared to our method.
+
+AUC, F1ₘ, and Balanced Accuracy are for cancer staging task, C-Index for survival prediction.
+
+| Method            | AUC ↑         | F1ₘ ↑         | Balanced Acc ↑ | C-Index ↑     |
+|-------------------|---------------|---------------|----------------|---------------|
+| **Comparable Baselines** |||||
+| DeepSets          | 49.4* (1.48)  | 9.46* (6.47)  | 24.4 (1.67)    | 50.3* (0.60)  |
+| ABMIL             | 49.0* (2.61)  | _18.8 (0.00)_ | 25.0 (0.00)    | _58.3 (5.31)_ |
+| GraphTransformer  | _54.1 (4.51)_ | 18.7 (1.18)   | _25.2 (0.58)_  | 57.5 (7.84)   |
+| **Ours**          | **56.4 (4.17)** | **19.5 (1.19)** | **26.5 (2.37)** | **60.0 (0.97)** |
+| **Foundation Model** |||||
+| UNI2-h            | 62.7* (5.03)  | 28.0* (4.67)  | 30.4* (2.92)   | 62.8 (5.38)   |
+
+
+# Qualitative Analysis and Clinical Insights
 
 ![Examples of the attribution to the most influential tissue regions for the staging decision for two WSIs of TCGA-BRCA.](images/explainability.png)
 
-**Figure**: Examples (both: cancer stage 2) of the attribution to the most influential tissue regions for the staging decision for two WSIs of TCGA-BRCA. Red to blue indicates decreasing relevance. Only the most important tissue regions are marked with an overlay. Moreover, the text boxes describe decisive tissue characteristics for the model decision.
+**Figure**: Interpretable explanations for two Stage 2 cancer samples from TCGA-BRCA. The overlay highlights the most influential tissue
+regions (red=high importance). Additionally, we provide feature explanations for both predictions, by naming the most attributed features
+for the prediction, as well as a comparison to dataset statistics.
 
 A key advantage of our method is its ability to provide interpretable explanations through Integrated Gradients that align with pathological assessment practices. 
-The figure above highlights regions that are highly important for the prediction, along with their corresponding feature importance scores. In the left tumor sample, the models prediction is highly driven by the increased density of Necrotic (necros) nuclei and the absence of non-Neoplastic (no-neo) nuclei in the highlighted regions. 
-This closely aligns with clinical practice, as pathologists routinely use these features for grading.
-In the second example the mean size of unlabeled nuclei (no-label) is one of the most important features for the classification, showing that our method utilizes a rich set of interpretable features. 
+For instance, in the Figure above (left), the model identifies regions with a high density of necrotic nuclei as drivers for a high-grade prediction.
+In another (Figure above right), it focuses on abnormal nuclear size and unusual color distributions, both key indicators used in practice.
+We also compare the most attributed features to statistics derived from the training dataset. This can help to provide insights into the reasons for a given prediction and to contextualize the explanation. By understanding whether the prediction is driven by a deviation from common patterns or by the presence of a specific, rare indicator, experts can better validate and build confidence in the model's findings.
+
+Furthermore, our region-based approach provides a clearer delineation of relevant areas compared to traditional heat maps.
+
+This capability to generate feature-level explanations for specific, biologically coherent regions of interest is a significant step towards building trust with clinicians and provides a powerful tool for validating model behavior.
 
 # Setup
 
