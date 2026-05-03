@@ -1,6 +1,11 @@
-# A Graph-Based Framework for Interpretable Whole Slide Image Analysis
+# From Pixels to Histopathology: A Graph-Based Framework for Interpretable Whole Slide Image Analysis
 
 ![Overview of our method for transforming Whole Slide Images (WSIs) into graph representations aligning with natural tissue borders.](images/method.png)
+
+> [!NOTE]  
+> **Accepted at MIDL 2026** 🥳
+> 
+> Link to paper: [OpenReview](https://openreview.net/pdf?id=KIFtYLgd7r)
 
 The histopathological analysis of whole-slide images (WSIs) is fundamental to cancer diagnosis but is a time-consuming, expert-driven process.
 While deep learning methods show promising results, dominant patch-based methods artificially fragment tissue, ignore biological boundaries, and produce black-box predictions.
@@ -140,3 +145,15 @@ To train a model just run this command:
 python src/train.py --config config.yaml
 ```
 To modify hyperparameter or settings, directly modify the [config file](config.yml).
+
+# Citation
+```
+@inproceedings{
+weers2026from,
+title={From Pixels to Histopathology: A Graph-Based Framework for Interpretable Whole Slide Image Analysis},
+author={Alexander Weers and Alexander H Berger and Laurin Lux and Peter J. Sch{\"u}ffler and Daniel Rueckert and Johannes C. Paetzold},
+booktitle={Medical Imaging with Deep Learning},
+year={2026},
+url={https://openreview.net/forum?id=KIFtYLgd7r}
+}
+```
